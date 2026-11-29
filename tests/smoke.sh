@@ -2,7 +2,7 @@
 set -euo pipefail
 
 image=${1:?Usage: bash tests/smoke.sh IMAGE}
-expected_versions=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' "$image")
+expected_versions=$(docker image inspect --format '{{with .Config.Labels}}{{index . "org.opencontainers.image.version"}}-{{index . "io.github.delfianto.postgres.pgvector"}}-{{index . "io.github.delfianto.postgres.vchord"}}{{end}}' "$image")
 
 # The temporary server has no published ports or network access.
 container=$(docker run --detach --network none \

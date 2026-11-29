@@ -1,18 +1,27 @@
 # syntax=docker/dockerfile:1
 
-ARG BASE_IMAGE=pgvector/pgvector:0.8.7-pg19-bookworm@sha256:9fd1e61398799f1d6b64a852bce2bb59863c0ebbcd96178e20c7b10059e9ea5e
+ARG BASE_IMAGE=postgres:19-bookworm
 
-FROM ${BASE_IMAGE} AS extension
-ADD --checksum=sha256:ae2c40877942f4882c7ebb7ef02553e6f2c83d5800ae98bc8a9bdc92342edf9e \
-    https://github.com/pgsty/vchord/releases/download/1.5.0/postgresql-19-vchord_1.5.0-1_amd64.deb \
-    /tmp/vchord.deb
-RUN dpkg-deb --extract /tmp/vchord.deb /vchord
+FROM ${BASE_IMAGE} AS pgvector
+ARG PGVECTOR_COMMIT
+ADD https://github.com/pgvector/pgvector.git#${PGVECTOR_COMMIT} /src/pgvector
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential "postgresql-server-dev-${PG_MAJOR}=${PG_VERSION}" \
+    && make -C /src/pgvector OPTFLAGS="" \
+    && make -C /src/pgvector DESTDIR=/extensions install \
+    && install -Dm644 /src/pgvector/LICENSE /extensions/usr/share/doc/pgvector/LICENSE
+
+FROM ${BASE_IMAGE} AS vchord
+ARG VCHORD_URL
+ARG VCHORD_CHECKSUM
+ADD --checksum=${VCHORD_CHECKSUM} ${VCHORD_URL} /tmp/vchord.deb
+RUN dpkg-deb --extract /tmp/vchord.deb /extensions
 
 FROM ${BASE_IMAGE}
-COPY --from=extension /vchord/ /
+COPY --from=pgvector /extensions/ /
+COPY --from=vchord /extensions/ /
 
 LABEL org.opencontainers.image.source="https://github.com/delfianto/postgres-docker" \
-      org.opencontainers.image.description="PostgreSQL 19 with pgvector and PGSTY VectorChord" \
-      org.opencontainers.image.version="19.0-0.8.7-1.5.0"
+      org.opencontainers.image.description="PostgreSQL 19 with pgvector and PGSTY VectorChord"
 
 CMD ["postgres", "-c", "shared_preload_libraries=vchord"]
