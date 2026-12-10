@@ -9,7 +9,7 @@ dependencies = []
 mcp = ["mcp==2.3.0"]
 
 [build-system]
-requires = ["setuptools>=75"]
+requires = ["setuptools>=75.9.1"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
@@ -29,5 +29,5 @@ extraPaths = ["src"]
 [dependency-groups]
 dev = [
     "basedpyright>=1.40.2",
-    "ruff>=0.17.4",
+    "ruff>=0.17.6",
 ]
