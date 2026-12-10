@@ -2,6 +2,8 @@
 ARG BASE_IMAGE=ghcr.io/shootthesound/fizgig:latest
 
 FROM oven/bun:1-slim AS webui-build
+# The Vue content mapper runs in Node during the TypeScript build.
+COPY --from=node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node
 WORKDIR /build/webui
 COPY webui/package.json webui/bun.lock ./
 RUN bun install --frozen-lockfile
