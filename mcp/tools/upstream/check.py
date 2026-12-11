@@ -11,6 +11,7 @@ import subprocess
 from pathlib import Path
 
 UPSTREAM_REPOSITORY = "https://github.com/shootthesound/Fizgig.git"
+DEFAULT_BASE_IMAGE = "ubuntu:24.04"
 
 
 def command(*args: str) -> str:
@@ -90,7 +91,7 @@ def resolve(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--image", required=True)
-    parser.add_argument("--base-image", default="ghcr.io/shootthesound/fizgig:latest")
+    parser.add_argument("--base-image", default=DEFAULT_BASE_IMAGE)
     parser.add_argument("--upstream-commit", default="")
     parser.add_argument(
         "--event", default=os.environ.get("GITHUB_EVENT_NAME", "workflow_dispatch")
@@ -99,7 +100,7 @@ def main() -> int:
     args = parser.parse_args()
     result = resolve(
         image=args.image,
-        base_image=args.base_image,
+        base_image=args.base_image or DEFAULT_BASE_IMAGE,
         upstream_commit=args.upstream_commit or upstream_head(),
         wrapper_commit=command("git", "rev-parse", "HEAD"),
         event=args.event,
