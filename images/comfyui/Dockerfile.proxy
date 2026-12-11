@@ -3,7 +3,8 @@ FROM python:3.14-slim-bookworm
 
 ARG PROXY_VERSION=0.1.6
 
-LABEL org.opencontainers.image.source="https://github.com/Comfy-Org/comfy-api-proxy" \
+LABEL org.opencontainers.image.source="https://github.com/delfianto/container-builds" \
+      org.opencontainers.image.url="https://github.com/Comfy-Org/comfy-api-proxy" \
       org.opencontainers.image.version="${PROXY_VERSION}"
 
 RUN apt-get update \

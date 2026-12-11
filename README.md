@@ -1,12 +1,12 @@
 # Container builds
 
-Custom Linux amd64 images for the homelab. This repository builds and publishes
-images to GHCR. The [Compose repository](https://github.com/delfianto/compose)
-contains the deployment definitions, mounts, and service configuration.
+Custom Linux amd64 images for the homelab, published publicly on GHCR. The
+[Compose repository](https://github.com/delfianto/compose) contains the
+deployment definitions, mounts, and service configuration.
 
 | Project | Published images | Compose project |
 | --- | --- | --- |
-| [ComfyUI](images/comfyui/) | `ghcr.io/delfianto/comfyui-app:latest`, `ghcr.io/delfianto/comfyui-proxy:latest`, and the [CUDA base](https://github.com/delfianto/container-builds/blob/main/images/comfyui/docker-bake.hcl) | [`ai/comfyui`](https://github.com/delfianto/compose/tree/main/ai/comfyui) |
+| [ComfyUI](images/comfyui/) | `ghcr.io/delfianto/comfyui-app:latest`<br>`ghcr.io/delfianto/comfyui-proxy:latest`<br>`ghcr.io/delfianto/comfyui-cuda:13.4.2-base-ubuntu26.04` | [`ai/comfyui`](https://github.com/delfianto/compose/tree/main/ai/comfyui) |
 | [Fizgig](images/fizgig/) | `ghcr.io/delfianto/fizgig:latest` | [`ai/fizgig`](https://github.com/delfianto/compose/tree/main/ai/fizgig) |
 | [Ostris AI Toolkit](images/ai-toolkit/) | `ghcr.io/delfianto/ai-toolkit:latest` | [`ai/toolkit`](https://github.com/delfianto/compose/tree/main/ai/toolkit) |
 | [PostgreSQL](images/postgres/) | `ghcr.io/delfianto/postgres:19` and `:latest` | [`db/postgres`](https://github.com/delfianto/compose/tree/main/db/postgres) |

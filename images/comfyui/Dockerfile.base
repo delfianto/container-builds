@@ -2,6 +2,7 @@
 
 ARG CUDA_IMAGE=nvidia/cuda:13.4.2-base-ubuntu26.04
 FROM ${CUDA_IMAGE}
+LABEL org.opencontainers.image.source="https://github.com/delfianto/container-builds"
 
 ARG TORCH_VERSION=2.11.0
 ARG TORCHVISION_VERSION=0.26.0
