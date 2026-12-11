@@ -31,7 +31,7 @@ jobs:
       - name: Setup Node for the Vue content mapper
         uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version: 24.24.0
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
