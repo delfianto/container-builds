@@ -16,11 +16,6 @@ on:
         required: false
         type: boolean
         default: false
-      build_base:
-        description: "Force rebuild of base image (comfyui-cuda)"
-        required: false
-        type: boolean
-        default: false
       build_proxy:
         description: "Build official local API proxy (comfyui-proxy)"
         required: false
@@ -52,7 +47,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
-      - run: ./build.sh --check base comfyui proxy
+      - run: ./build.sh --check comfyui proxy
+      - if: github.event_name == 'pull_request'
+        run: |
+          ./build.sh --set 'comfyui.output=type=cacheonly' \
+            --set 'comfyui.cache-from=type=registry,ref=ghcr.io/delfianto/comfyui-app:latest' comfyui
 
   check-release:
     if: github.event_name != 'pull_request'
@@ -61,13 +60,12 @@ jobs:
       comfyui_ref: ${{ steps.resolve.outputs.comfyui_ref }}
       comfyui_version: ${{ steps.resolve.outputs.comfyui_version }}
       needs_build: ${{ steps.resolve.outputs.needs_build }}
-      needs_base: ${{ steps.resolve.outputs.needs_base }}
+      base_image: ${{ steps.resolve.outputs.base_image }}
+      base_digest: ${{ steps.resolve.outputs.base_digest }}
       build_proxy: ${{ steps.resolve.outputs.build_proxy }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -78,10 +76,8 @@ jobs:
         id: resolve
         env:
           INPUT_VERSION: ${{ inputs.version }}
-          INPUT_FORCE: ${{ inputs.force_rebuild || inputs.build_base || github.event_name == 'push' }}
-          INPUT_BASE: ${{ inputs.build_base }}
+          INPUT_FORCE: ${{ inputs.force_rebuild || github.event_name == 'push' }}
           INPUT_PROXY: ${{ inputs.build_proxy }}
-          BEFORE: ${{ github.event.before }}
           REPO_OWNER: ${{ github.repository_owner }}
         run: |
           set -eu
@@ -100,35 +96,26 @@ jobs:
           echo "comfyui_version=$COMFYUI_VERSION" >> "$GITHUB_OUTPUT"
           echo "Target ComfyUI ref: $COMFYUI_REF, semantic version: $COMFYUI_VERSION"
 
-          # 2. Check if target image tag already exists in GHCR (tag is semantic version without 'v')
+          BASE_IMAGE=$(sed -n 's/^ARG BASE_IMAGE=//p' Dockerfile)
+          BASE_DIGEST=$(docker buildx imagetools inspect "$BASE_IMAGE" | awk '/^Digest:/ { print $2; exit }')
+          test -n "$BASE_DIGEST"
+          echo "base_image=${BASE_IMAGE}@${BASE_DIGEST}" >> "$GITHUB_OUTPUT"
+          echo "base_digest=$BASE_DIGEST" >> "$GITHUB_OUTPUT"
+
           IMAGE_TAG="ghcr.io/${REPO_OWNER,,}/comfyui-app:$COMFYUI_VERSION"
           if [ "$INPUT_FORCE" = "true" ]; then
             echo "Force rebuild requested."
             echo "needs_build=true" >> "$GITHUB_OUTPUT"
-          elif docker buildx imagetools inspect "$IMAGE_TAG" >/dev/null 2>&1; then
-            echo "Image $IMAGE_TAG already exists in GHCR. No build required."
+          elif PUBLISHED_BASE=$(docker buildx imagetools inspect "$IMAGE_TAG" --format '{{json .Image}}' 2>/dev/null |
+              jq -r '.config.Labels["org.opencontainers.image.base.digest"] // empty') &&
+              [ "$PUBLISHED_BASE" = "$BASE_DIGEST" ]; then
+            echo "$IMAGE_TAG already uses $BASE_DIGEST."
             echo "needs_build=false" >> "$GITHUB_OUTPUT"
           else
-            echo "Image $IMAGE_TAG not found in GHCR. Build required."
+            echo "A new ComfyUI release or base image requires a build."
             echo "needs_build=true" >> "$GITHUB_OUTPUT"
           fi
 
-          # 3. Check if base image exists in GHCR
-          BASE_TAG="ghcr.io/${REPO_OWNER,,}/comfyui-cuda:13.4.2-base-ubuntu26.04"
-          if [ "$INPUT_BASE" = "true" ] || { [ "$GITHUB_EVENT_NAME" = push ] &&
-              { ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null ||
-                ! git diff --quiet "$BEFORE" HEAD -- Dockerfile.base docker-bake.hcl; }; }; then
-            echo "Force base rebuild requested."
-            echo "needs_base=true" >> "$GITHUB_OUTPUT"
-          elif docker buildx imagetools inspect "$BASE_TAG" >/dev/null 2>&1; then
-            echo "Base image $BASE_TAG already exists in GHCR."
-            echo "needs_base=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "Base image $BASE_TAG not found in GHCR. Base build required."
-            echo "needs_base=true" >> "$GITHUB_OUTPUT"
-          fi
-
-          # 4. Proxy build flag
           if [ "${INPUT_PROXY:-true}" = "true" ]; then
             echo "build_proxy=true" >> "$GITHUB_OUTPUT"
           else
@@ -137,7 +124,7 @@ jobs:
 
   build-and-push:
     needs: check-release
-    if: vars.PUBLISH_COMFYUI == 'true' && (needs.check-release.outputs.needs_build == 'true' || needs.check-release.outputs.needs_base == 'true')
+    if: vars.PUBLISH_COMFYUI == 'true' && needs.check-release.outputs.needs_build == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -160,17 +147,16 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push Base Image
-        if: needs.check-release.outputs.needs_base == 'true'
-        run: |
-          ./build.sh --push --set '*.output=type=image,push=true' base
-
       - name: Build and push ComfyUI Runtime Image
         if: needs.check-release.outputs.needs_build == 'true'
         env:
           COMFYUI_REF: ${{ needs.check-release.outputs.comfyui_ref }}
+          BASE_IMAGE: ${{ needs.check-release.outputs.base_image }}
+          BASE_DIGEST: ${{ needs.check-release.outputs.base_digest }}
         run: |
-          ./build.sh --version "$COMFYUI_REF" --push --set '*.output=type=image,push=true' comfyui
+          ./build.sh --version "$COMFYUI_REF" --push --set 'comfyui.output=type=image,push=true' \
+            --set 'comfyui.cache-from=type=registry,ref=ghcr.io/delfianto/comfyui-app:latest' \
+            --set 'comfyui.cache-to=type=inline' comfyui
 
       - name: Build and push Local API Proxy Image
         if: needs.check-release.outputs.build_proxy == 'true'
@@ -186,9 +172,6 @@ jobs:
             if [ "${{ needs.check-release.outputs.needs_build }}" = "true" ]; then
               echo "  - \`ghcr.io/${{ github.repository_owner }}/comfyui-app:${{ needs.check-release.outputs.comfyui_version }}\`"
               echo "  - \`ghcr.io/${{ github.repository_owner }}/comfyui-app:latest\`"
-            fi
-            if [ "${{ needs.check-release.outputs.needs_base }}" = "true" ]; then
-              echo "  - \`ghcr.io/${{ github.repository_owner }}/comfyui-cuda:13.4.2-base-ubuntu26.04\`"
             fi
             if [ "${{ needs.check-release.outputs.build_proxy }}" = "true" ]; then
               echo "  - \`ghcr.io/${{ github.repository_owner }}/comfyui-proxy:latest\`"

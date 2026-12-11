@@ -20,15 +20,16 @@ or in appdata. No application code is bind-mounted into production.
 docker build -t local/fizgig:dev -t ghcr.io/delfianto/fizgig:latest .
 ```
 
-The Dockerfile uses Ubuntu 26.04 and builds the Python 3.14 environments from
-the upstream Fizgig source at `HEAD`. It accepts an Ubuntu-compatible OS image
-through `BASE_IMAGE` and a pinned source revision through `UPSTREAM_COMMIT`.
+Fizgig uses [`ghcr.io/delfianto/python-cuda:13.5.1`](../../docs/python-cuda.md) for its
+Python and PyTorch runtime. The Dockerfile accepts a compatible runtime through
+`BASE_IMAGE` and an upstream source revision through `UPSTREAM_COMMIT`.
+`UPSTREAM_COMMIT` defaults to upstream `HEAD`.
 Source and dependency updates happen at build time. Upstream source and its
 licence stay in `/opt/Fizgig`. Model weights come from the deployment mounts.
 
 The GitHub workflow checks upstream HEAD nightly, fingerprints the source,
 runtime-image digest and wrapper commit, and skips an already published build.
-CI blocks publication when the compressed Linux amd64 image layers exceed 4.25 GB.
+CI applies release tags only after the compressed Linux amd64 layers pass the 4.25 GB limit.
 Pushes to `main` publish `ghcr.io/delfianto/fizgig:latest` through GitHub Actions
 using `GITHUB_TOKEN` with package write permission. Compose uses that image name
 directly. Scheduled builds publish a new image when upstream inputs change;
