@@ -3,9 +3,8 @@
 Fizgig in a browser, with an authenticated [MCP companion](docs/mcp.md), explicit
 selections from a ComfyUI model manifest, read-only shared weights and offline
 training workers. Image/container: `fizgig`.
-Source project: [`delfianto/fizgig-docker`](https://github.com/delfianto/fizgig-docker).
-Deployment belongs in the separate Compose
-repository at `ai/fizgig`; credentials, runtime catalogues and weights stay there
+Source project: [`container-builds/images/fizgig`](https://github.com/delfianto/container-builds/tree/main/images/fizgig).
+Deployment lives in the [Compose repository](https://github.com/delfianto/compose/tree/main/ai/fizgig); credentials, runtime catalogues and weights stay there
 or in appdata. No application code is bind-mounted into production.
 
 ## Repository Layout

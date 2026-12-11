@@ -1,4 +1,4 @@
-name: Build & Publish to GHCR
+name: comfyui image
 
 on:
   schedule:
@@ -29,11 +29,13 @@ on:
   push:
     branches:
       - main
-    paths:
-      - "Dockerfile*"
-      - "docker-bake.hcl"
-      - "*.sh"
-      - ".github/workflows/build.yml"
+    paths: ['images/comfyui/**', '.github/workflows/comfyui.yml']
+  pull_request:
+    paths: ['images/comfyui/**', '.github/workflows/comfyui.yml']
+
+defaults:
+  run:
+    working-directory: images/comfyui
 
 permissions:
   contents: read
@@ -44,7 +46,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check-bake:
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - run: ./build.sh --check base comfyui proxy
+
   check-release:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     outputs:
       comfyui_ref: ${{ steps.resolve.outputs.comfyui_ref }}
@@ -55,6 +66,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -65,9 +78,10 @@ jobs:
         id: resolve
         env:
           INPUT_VERSION: ${{ inputs.version }}
-          INPUT_FORCE: ${{ inputs.force_rebuild }}
+          INPUT_FORCE: ${{ inputs.force_rebuild || inputs.build_base || github.event_name == 'push' }}
           INPUT_BASE: ${{ inputs.build_base }}
           INPUT_PROXY: ${{ inputs.build_proxy }}
+          BEFORE: ${{ github.event.before }}
           REPO_OWNER: ${{ github.repository_owner }}
         run: |
           set -eu
@@ -101,7 +115,9 @@ jobs:
 
           # 3. Check if base image exists in GHCR
           BASE_TAG="ghcr.io/${REPO_OWNER,,}/comfyui-cuda:13.4.2-base-ubuntu26.04"
-          if [ "$INPUT_BASE" = "true" ]; then
+          if [ "$INPUT_BASE" = "true" ] || { [ "$GITHUB_EVENT_NAME" = push ] &&
+              { ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null ||
+                ! git diff --quiet "$BEFORE" HEAD -- Dockerfile.base docker-bake.hcl; }; }; then
             echo "Force base rebuild requested."
             echo "needs_base=true" >> "$GITHUB_OUTPUT"
           elif docker buildx imagetools inspect "$BASE_TAG" >/dev/null 2>&1; then
@@ -121,7 +137,7 @@ jobs:
 
   build-and-push:
     needs: check-release
-    if: needs.check-release.outputs.needs_build == 'true' || needs.check-release.outputs.needs_base == 'true'
+    if: vars.PUBLISH_COMFYUI == 'true' && (needs.check-release.outputs.needs_build == 'true' || needs.check-release.outputs.needs_base == 'true')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -163,16 +179,18 @@ jobs:
 
       - name: Publish Step Summary
         run: |
-          echo "### Build & Publish Complete :rocket:" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **ComfyUI Release**: \`${{ needs.check-release.outputs.comfyui_ref }}\` (semantic version: \`${{ needs.check-release.outputs.comfyui_version }}\`)" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Published Images**:" >> "$GITHUB_STEP_SUMMARY"
-          if [ "${{ needs.check-release.outputs.needs_build }}" = "true" ]; then
-            echo "  - \`ghcr.io/${{ github.repository_owner }}/comfyui-app:${{ needs.check-release.outputs.comfyui_version }}\`" >> "$GITHUB_STEP_SUMMARY"
-            echo "  - \`ghcr.io/${{ github.repository_owner }}/comfyui-app:latest\`" >> "$GITHUB_STEP_SUMMARY"
-          fi
-          if [ "${{ needs.check-release.outputs.needs_base }}" = "true" ]; then
-            echo "  - \`ghcr.io/${{ github.repository_owner }}/comfyui-cuda:13.4.2-base-ubuntu26.04\`" >> "$GITHUB_STEP_SUMMARY"
-          fi
-          if [ "${{ needs.check-release.outputs.build_proxy }}" = "true" ]; then
-            echo "  - \`ghcr.io/${{ github.repository_owner }}/comfyui-proxy:latest\`" >> "$GITHUB_STEP_SUMMARY"
-          fi
+          {
+            echo "### Build & Publish Complete :rocket:"
+            echo "- **ComfyUI Release**: \`${{ needs.check-release.outputs.comfyui_ref }}\` (semantic version: \`${{ needs.check-release.outputs.comfyui_version }}\`)"
+            echo "- **Published Images**:"
+            if [ "${{ needs.check-release.outputs.needs_build }}" = "true" ]; then
+              echo "  - \`ghcr.io/${{ github.repository_owner }}/comfyui-app:${{ needs.check-release.outputs.comfyui_version }}\`"
+              echo "  - \`ghcr.io/${{ github.repository_owner }}/comfyui-app:latest\`"
+            fi
+            if [ "${{ needs.check-release.outputs.needs_base }}" = "true" ]; then
+              echo "  - \`ghcr.io/${{ github.repository_owner }}/comfyui-cuda:13.4.2-base-ubuntu26.04\`"
+            fi
+            if [ "${{ needs.check-release.outputs.build_proxy }}" = "true" ]; then
+              echo "  - \`ghcr.io/${{ github.repository_owner }}/comfyui-proxy:latest\`"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

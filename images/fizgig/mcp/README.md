@@ -1,6 +1,6 @@
 # Fizgig MCP & Python Runtime Project
 
-The Python backend root for [Fizgig](https://github.com/delfianto/fizgig-docker), housing the Model Context Protocol (MCP) server, container adapters, and offline model catalog runtime.
+The Python backend root for [Fizgig](https://github.com/delfianto/container-builds/tree/main/images/fizgig), housing the Model Context Protocol (MCP) server, container adapters, and offline model catalog runtime.
 
 ## Directory Structure
 

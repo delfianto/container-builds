@@ -1,6 +1,6 @@
 # Fizgig Web UI (Modern Linear-Dark Front-End)
 
-A high-density, modern web interface for [Fizgig](https://github.com/delfianto/fizgig-docker) LoRA/fine-tuning trainer built with Vue 3.5, VoidZero Vite+ (`vp`), TypeScript, Tailwind CSS 4, DaisyUI 5, and Pinia 4.
+A high-density, modern web interface for [Fizgig](https://github.com/delfianto/container-builds/tree/main/images/fizgig) LoRA/fine-tuning trainer built with Vue 3.5, VoidZero Vite+ (`vp`), TypeScript, Tailwind CSS 4, DaisyUI 5, and Pinia 4.
 
 ## Key Enhancements over Upstream
 

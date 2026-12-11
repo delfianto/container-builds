@@ -4,12 +4,12 @@ on:
   push:
     branches: [main]
     paths:
-      - 'mcp/**'
-      - '.github/workflows/mcp.yml'
+      - 'images/fizgig/mcp/**'
+      - '.github/workflows/fizgig-mcp.yml'
   pull_request:
     paths:
-      - 'mcp/**'
-      - '.github/workflows/mcp.yml'
+      - 'images/fizgig/mcp/**'
+      - '.github/workflows/fizgig-mcp.yml'
   workflow_dispatch:
 
 concurrency:
@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-26.04
     defaults:
       run:
-        working-directory: mcp
+        working-directory: images/fizgig/mcp
 
     steps:
       - name: Checkout repository
@@ -32,6 +32,7 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
+          working-directory: images/fizgig/mcp
 
       - name: Sync dependencies
         run: uv sync --locked --extra mcp

@@ -7,7 +7,9 @@
     ":semanticCommits",
     ":enableVulnerabilityAlerts"
   ],
-  "labels": ["dependencies"],
+  "labels": [
+    "dependencies"
+  ],
   "rangeStrategy": "bump",
   "separateMajorMinor": true,
   "prConcurrentLimit": 0,
@@ -18,25 +20,48 @@
   "packageRules": [
     {
       "description": "Group minor and patch dependencies for webui to reduce noise",
-      "matchPaths": ["webui/**"],
-      "matchUpdateTypes": ["minor", "patch"],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
       "groupName": "webui minor and patch dependencies",
-      "labels": ["dependencies", "webui", "minor-patch"]
+      "labels": [
+        "dependencies",
+        "webui",
+        "minor-patch"
+      ],
+      "matchFileNames": [
+        "images/fizgig/webui/**"
+      ]
     },
     {
       "description": "Create individual PRs for major webui dependency upgrades",
-      "matchPaths": ["webui/**"],
-      "matchUpdateTypes": ["major"],
+      "matchUpdateTypes": [
+        "major"
+      ],
       "groupName": null,
-      "labels": ["dependencies", "webui", "major-update"],
+      "labels": [
+        "dependencies",
+        "webui",
+        "major-update"
+      ],
       "commitMessagePrefix": "feat(deps):",
-      "semanticCommitType": "feat"
+      "semanticCommitType": "feat",
+      "matchFileNames": [
+        "images/fizgig/webui/**"
+      ]
     },
     {
       "description": "Keep TypeScript and Content Mapper aligned",
-      "matchPackageNames": ["typescript", "@vue/content-mapper"],
+      "matchPackageNames": [
+        "typescript",
+        "@vue/content-mapper"
+      ],
       "groupName": "typescript-toolchain",
-      "labels": ["dependencies", "typescript"]
+      "labels": [
+        "dependencies",
+        "typescript"
+      ]
     },
     {
       "description": "Keep Vite+ core toolchain grouped",
@@ -51,14 +76,29 @@
     },
     {
       "description": "Keep MCP Python dependencies updated",
-      "matchPaths": ["mcp/**"],
-      "labels": ["dependencies", "python", "mcp"]
+      "labels": [
+        "dependencies",
+        "python",
+        "mcp"
+      ],
+      "matchFileNames": [
+        "images/fizgig/mcp/**"
+      ]
     },
     {
       "description": "Group GitHub Actions updates",
-      "matchManagers": ["github-actions"],
+      "matchManagers": [
+        "github-actions"
+      ],
       "groupName": "github-actions",
-      "labels": ["ci", "github-actions"]
+      "labels": [
+        "ci",
+        "github-actions"
+      ]
     }
+  ],
+  "includePaths": [
+    "images/fizgig/**",
+    ".github/workflows/fizgig*.yml"
   ]
 }

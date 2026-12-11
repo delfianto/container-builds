@@ -21,7 +21,7 @@ FROM ${BASE_IMAGE}
 COPY --from=pgvector /extensions/ /
 COPY --from=vchord /extensions/ /
 
-LABEL org.opencontainers.image.source="https://github.com/delfianto/postgres-docker" \
+LABEL org.opencontainers.image.source="https://github.com/delfianto/container-builds" \
       org.opencontainers.image.description="PostgreSQL 19 with pgvector and PGSTY VectorChord"
 
 CMD ["postgres", "-c", "shared_preload_libraries=vchord"]

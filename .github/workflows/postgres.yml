@@ -1,12 +1,18 @@
-name: Build and publish
+name: postgres image
 
 on:
   pull_request:
+    paths: ['images/postgres/**', '.github/workflows/postgres.yml']
   push:
     branches: [main]
+    paths: ['images/postgres/**', '.github/workflows/postgres.yml']
   schedule:
     - cron: '23 */6 * * *'
   workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: images/postgres
 
 permissions:
   contents: read
@@ -57,7 +63,7 @@ jobs:
         run: bash tests/smoke.sh "$IMAGE:ci"
 
       - name: Publish the tested image to GHCR
-        if: steps.upstream.outputs.changed == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: steps.upstream.outputs.changed == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PUBLISH_POSTGRES == 'true'
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -65,7 +71,7 @@ jobs:
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           trap 'docker logout ghcr.io >/dev/null' EXIT
 
-          build="19-$GITHUB_RUN_NUMBER"
+          build="19-$GITHUB_RUN_ID"
           if [[ "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
             build="$build.$GITHUB_RUN_ATTEMPT"
           fi

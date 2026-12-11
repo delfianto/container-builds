@@ -98,11 +98,14 @@ def main() -> int:
     )
     parser.add_argument("--output", default=os.environ.get("GITHUB_OUTPUT"))
     args = parser.parse_args()
+    # A sibling project's commit must not change this image's build fingerprint.
+    prefix = command("git", "rev-parse", "--show-prefix").rstrip("/")
+    wrapper_ref = f"HEAD:{prefix}" if prefix else "HEAD"
     result = resolve(
         image=args.image,
         base_image=args.base_image or DEFAULT_BASE_IMAGE,
         upstream_commit=args.upstream_commit or upstream_head(),
-        wrapper_commit=command("git", "rev-parse", "HEAD"),
+        wrapper_commit=command("git", "rev-parse", wrapper_ref),
         event=args.event,
     )
     print(json.dumps(result, indent=2))

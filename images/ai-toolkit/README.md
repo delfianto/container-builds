@@ -4,7 +4,7 @@ A reproducible Docker image for Ostris AI Toolkit, with local model catalogs,
 read-only shared weights, and authenticated MCP access to the training UI.
 
 Image: `ghcr.io/delfianto/ai-toolkit:latest` (Linux AMD64).
-The source repository is named `ai-toolkit-docker`; the image and container are `ai-toolkit`.
+The image and container are named `ai-toolkit`. Deployment lives in the [Compose repository](https://github.com/delfianto/compose/tree/main/ai/toolkit).
 
 ## Repository layout
 

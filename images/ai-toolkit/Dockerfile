@@ -2,7 +2,7 @@
 ARG BASE_IMAGE=ostris/aitoolkit@sha256:d0b5f7298631bf1a6db9d9f43a3a1e8072296f9c072477adabd9456ee4015ae1
 FROM ${BASE_IMAGE}
 LABEL org.opencontainers.image.title="Ostris AI Toolkit" \
-    org.opencontainers.image.source="https://github.com/delfianto/ai-toolkit-docker" \
+    org.opencontainers.image.source="https://github.com/delfianto/container-builds" \
     org.opencontainers.image.description="Ostris AI Toolkit with explicit local model catalogs and authenticated MCP"
 
 # CI resolves HEAD to an immutable commit. Local builds can retain the pinned

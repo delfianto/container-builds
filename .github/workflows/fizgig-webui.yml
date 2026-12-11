@@ -4,12 +4,12 @@ on:
   push:
     branches: [main]
     paths:
-      - 'webui/**'
-      - '.github/workflows/webui.yml'
+      - 'images/fizgig/webui/**'
+      - '.github/workflows/fizgig-webui.yml'
   pull_request:
     paths:
-      - 'webui/**'
-      - '.github/workflows/webui.yml'
+      - 'images/fizgig/webui/**'
+      - '.github/workflows/fizgig-webui.yml'
   workflow_dispatch:
 
 concurrency:
@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-26.04
     defaults:
       run:
-        working-directory: webui
+        working-directory: images/fizgig/webui
 
     steps:
       - name: Checkout repository
@@ -57,6 +57,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: webui-dist
-          path: webui/dist/
+          path: images/fizgig/webui/dist/
           if-no-files-found: error
           retention-days: 7

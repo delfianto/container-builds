@@ -63,7 +63,7 @@ RUN uv python install --no-bin "${PYTHON_VERSION}" \
 FROM runtime-base
 ARG UPSTREAM_COMMIT=HEAD
 LABEL org.opencontainers.image.title="Fizgig" \
-    org.opencontainers.image.source="https://github.com/delfianto/fizgig-docker" \
+    org.opencontainers.image.source="https://github.com/delfianto/container-builds" \
     org.opencontainers.image.description="Fizgig with Linear-dark WebUI, read-only local manifests and offline model workers" \
     io.github.delfianto.fizgig.upstream-revision="${UPSTREAM_COMMIT}"
 
