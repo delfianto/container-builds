@@ -5,10 +5,9 @@
 | Tag | Versions |
 | --- | --- |
 | `19` | Latest tested PostgreSQL 19 build |
-| `19-<build>` | Exact build pin, using the GitHub Actions run ID |
 | `latest` | Alias for `19` |
 
-A workflow rerun adds the attempt number to its exact tag, for example `19-42.2`. The image labels record the actual PostgreSQL, pgvector, and VectorChord versions.
+The image labels record the actual PostgreSQL, pgvector, and VectorChord versions.
 
 ## Run
 
