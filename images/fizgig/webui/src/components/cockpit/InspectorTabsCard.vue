@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
-import { Download, FileCode2, Terminal } from "lucide-vue-next";
+import { Download, FileCode2, Terminal } from "@lucide/vue";
 import { type CheckpointItem, type HistoricalRun } from "@shared/types";
 import { downloadUrl, formatBytes } from "@/api/client";
 import { BasePillGroup } from "@/components/common";

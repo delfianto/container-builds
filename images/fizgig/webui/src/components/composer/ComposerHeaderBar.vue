@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   Sliders,
   Sparkles,
-} from "lucide-vue-next";
+} from "@lucide/vue";
 import { type DatasetSummary } from "@shared/types";
 import BaseButton from "@/components/common/BaseButton.vue";
 import BasePillGroup from "@/components/common/BasePillGroup.vue";

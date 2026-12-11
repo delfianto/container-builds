@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
-import { Activity, ExternalLink, Loader2, Play, Square } from "lucide-vue-next";
+import { Activity, ExternalLink, Loader2, Play, Square } from "@lucide/vue";
 import { toast } from "vue-sonner";
 import { apiGet, apiPost, profilerReportUrl } from "@/api/client";
 import { BaseBadge, BaseButton, BaseCard, BaseInput, BaseSelect } from "@/components/common";

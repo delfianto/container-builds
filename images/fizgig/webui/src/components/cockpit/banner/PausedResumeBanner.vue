@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { Pause, Play } from "lucide-vue-next";
+import { Pause, Play } from "@lucide/vue";
 import { toast } from "vue-sonner";
 import { type LiveRunResponse } from "@shared/types";
 import { BaseButton } from "@/components/common";

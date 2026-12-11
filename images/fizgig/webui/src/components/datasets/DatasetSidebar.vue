@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, FolderOpen, RefreshCw } from "lucide-vue-next";
+import { ArrowRight, FolderOpen, RefreshCw } from "@lucide/vue";
 import { type DatasetSummary } from "@shared/types";
 import { BaseBadge, BaseButton } from "@/components/common";
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { onClickOutside } from "@vueuse/core";
-import { ChevronDown, HelpCircle, Info, Lightbulb, RotateCcw } from "lucide-vue-next";
+import { ChevronDown, HelpCircle, Info, Lightbulb, RotateCcw } from "@lucide/vue";
 import { type SchemaRow } from "@shared/types";
 import { BaseButton, BaseInput, BaseSelect, BaseToggle } from "@/components/common";
 import { formatDecimal } from "@/utils";

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { AlertCircle, Eye, EyeOff, KeyRound, Loader2 } from "lucide-vue-next";
+import { AlertCircle, Eye, EyeOff, KeyRound, Loader2 } from "@lucide/vue";
 import { ApiError, apiPost } from "@/api/client";
 import { BaseButton, BaseInput } from "@/components/common";
 

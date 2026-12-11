@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { Activity, Copy } from "lucide-vue-next";
+import { Activity, Copy } from "@lucide/vue";
 import { type HistoricalRun } from "@shared/types";
 import { BaseButton, BaseInput } from "@/components/common";
 

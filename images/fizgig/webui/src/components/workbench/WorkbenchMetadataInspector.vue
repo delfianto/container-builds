@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { Copy, FileCode2, RefreshCw, Search } from "lucide-vue-next";
+import { Copy, FileCode2, RefreshCw, Search } from "@lucide/vue";
 import { toast } from "vue-sonner";
 import { formatBytes } from "@/api/client";
 import { BaseBadge, BaseButton, BaseCard, BaseInput } from "@/components/common";

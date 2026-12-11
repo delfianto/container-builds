@@ -9,7 +9,7 @@ import {
   Save,
   Search,
   Sparkles,
-} from "lucide-vue-next";
+} from "@lucide/vue";
 import { toast } from "vue-sonner";
 import { type CaptionEntry } from "@shared/types";
 import { apiPost, thumbUrl } from "@/api/client";

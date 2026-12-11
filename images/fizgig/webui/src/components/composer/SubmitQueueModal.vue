@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CheckCircle2, Clock, Cpu, Database, ListPlus, Loader2, Sparkles } from "lucide-vue-next";
+import { CheckCircle2, Clock, Cpu, Database, ListPlus, Loader2, Sparkles } from "@lucide/vue";
 import { BaseButton, BaseModal } from "@/components/common";
 
 defineProps<{

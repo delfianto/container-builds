@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { Search, Sliders, ToggleRight, X } from "lucide-vue-next";
+import { Search, Sliders, ToggleRight, X } from "@lucide/vue";
 import { type SchemaRow, type SchemaSection } from "@shared/types";
 import { BaseInput } from "@/components/common";
 import SchemaField from "@/components/schema/SchemaField.vue";

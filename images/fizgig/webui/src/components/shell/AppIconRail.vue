@@ -10,7 +10,7 @@ import {
   Minimize2,
   Settings,
   SlidersHorizontal,
-} from "lucide-vue-next";
+} from "@lucide/vue";
 import { apiPost, hasContainerCsrfToken } from "@/api/client";
 import { useComposerStore } from "@/stores/composer";
 import { useRunStore } from "@/stores/run";

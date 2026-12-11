@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, CheckCircle2, X } from "lucide-vue-next";
+import { AlertTriangle, CheckCircle2, X } from "@lucide/vue";
 import { BaseButton, BaseModal } from "@/components/common";
 
 defineProps<{

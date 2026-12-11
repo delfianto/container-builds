@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted } from "vue";
-import { X } from "lucide-vue-next";
+import { X } from "@lucide/vue";
 import BaseButton from "./BaseButton.vue";
 
 export type ModalMaxWidth = "sm" | "md" | "lg" | "2xl" | "5xl";

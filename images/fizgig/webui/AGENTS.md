@@ -17,7 +17,7 @@ This directory contains the high-density Linear-style Web UI for Fizgig, a web-b
 | **Typography**             | Inter & JetBrains Mono Variable | `@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono`                                                          |
 | **State Management**       | Pinia                           | `^4.1.0` (`useComposerStore`, `useRunStore`, `useSchemaStore`, `useSystemStore`, `usePlanOverlayStore`)                      |
 | **Router**                 | Vue Router                      | `^5.4.0` (HTML5 history mode: `/cockpit`, `/composer`, `/datasets`, `/workbench`, `/system`)                                 |
-| **Primitives & Icons**     | Reka UI & Lucide                | `reka-ui` `^2.11.0`, `lucide-vue-next` `^1.0.0`                                                                              |
+| **Primitives & Icons**     | Reka UI & Lucide                | `reka-ui` `^2.11.0`, `@lucide/vue` `^1.90.0`                                                                                 |
 | **Validation & Utilities** | Zod & VueUse                    | `zod` `^4.6.7`, `@vueuse/core` `^15.0.0`                                                                                     |
 | **Notifications**          | Vue Sonner                      | `vue-sonner` `^2.0.9`                                                                                                        |
 | **Linter & Formatter**     | oxlint & oxfmt                  | Configured via `.oxlintrc.json` and `.oxfmtrc.json`                                                                          |
