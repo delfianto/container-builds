@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from "vue";
-import { AlertTriangle, Cpu } from "lucide-vue-next";
+import { AlertTriangle, Cpu } from "@lucide/vue";
 import { BaseSelect } from "@/components/common";
 import { evaluateVramHeadroom, resolveAvailableGpus } from "@/utils";
 import { useComposerStore } from "@/stores/composer";

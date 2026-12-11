@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRouter } from "vue-router";
-import { ArrowRight, CheckCircle2, FolderGit2, Package, RefreshCw } from "lucide-vue-next";
+import { ArrowRight, CheckCircle2, FolderGit2, Package, RefreshCw } from "@lucide/vue";
 import { toast } from "vue-sonner";
 import { BaseBadge, BaseButton, BaseCard } from "@/components/common";
 import { useComposerStore } from "@/stores/composer";

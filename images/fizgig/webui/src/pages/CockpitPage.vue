@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { Activity, Eye, History, ListOrdered, RefreshCw } from "lucide-vue-next";
+import { Activity, Eye, History, ListOrdered, RefreshCw } from "@lucide/vue";
 import { toast } from "vue-sonner";
 import { type HistoricalRun } from "@shared/types";
 import CockpitHistorySubView from "@/components/cockpit/CockpitHistorySubView.vue";

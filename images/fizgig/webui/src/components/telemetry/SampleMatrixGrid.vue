@@ -12,7 +12,7 @@ import {
   PanelRightClose,
   PanelRightOpen,
   Sparkles,
-} from "lucide-vue-next";
+} from "@lucide/vue";
 import { type SampleItem } from "@shared/types";
 import { mediaUrl, thumbUrl } from "@/api/client";
 import BaseButton from "@/components/common/BaseButton.vue";

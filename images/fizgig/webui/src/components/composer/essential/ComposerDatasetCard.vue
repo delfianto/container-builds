@@ -11,7 +11,7 @@ import {
   Search,
   Sparkles,
   Wand2,
-} from "lucide-vue-next";
+} from "@lucide/vue";
 import { type DatasetSummary } from "@shared/types";
 import { BaseButton, BaseInput } from "@/components/common";
 import { useComposerStore } from "@/stores/composer";

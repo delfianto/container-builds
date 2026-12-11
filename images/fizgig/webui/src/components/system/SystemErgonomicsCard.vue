@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Sliders } from "lucide-vue-next";
+import { Sliders } from "@lucide/vue";
 import { BaseCard, BasePillGroup, BaseToggle } from "@/components/common";
 import { useSystemStore } from "@/stores/system";
 

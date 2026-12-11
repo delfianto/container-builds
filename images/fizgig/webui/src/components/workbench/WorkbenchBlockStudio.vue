@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
-import { RotateCcw, Save, Sparkles } from "lucide-vue-next";
+import { RotateCcw, Save, Sparkles } from "@lucide/vue";
 import { toast } from "vue-sonner";
 import { apiGet, apiPost } from "@/api/client";
 import { BaseBadge, BaseButton, BaseInput, BaseToggle } from "@/components/common";

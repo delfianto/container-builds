@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Sparkles } from "lucide-vue-next";
+import { Sparkles } from "@lucide/vue";
 import { formatLearnRate } from "@/utils";
 import { useComposerStore } from "@/stores/composer";
 

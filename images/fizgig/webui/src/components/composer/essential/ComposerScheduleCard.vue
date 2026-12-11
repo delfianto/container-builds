@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Clock } from "lucide-vue-next";
+import { Clock } from "@lucide/vue";
 import { BaseButton, BaseInput } from "@/components/common";
 import { useComposerStore } from "@/stores/composer";
 

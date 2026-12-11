@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted } from "vue";
-import { AlertCircle, AlertTriangle, CheckCircle2, X } from "lucide-vue-next";
+import { AlertCircle, AlertTriangle, CheckCircle2, X } from "@lucide/vue";
 import { usePlanOverlayStore } from "@/stores/overlay";
 
 const overlayStore = usePlanOverlayStore();

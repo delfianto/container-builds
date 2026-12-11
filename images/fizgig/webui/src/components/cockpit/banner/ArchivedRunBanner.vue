@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Copy, History, RotateCcw } from "lucide-vue-next";
+import { Copy, History, RotateCcw } from "@lucide/vue";
 import { type HistoricalRun } from "@shared/types";
 import { BaseButton } from "@/components/common";
 

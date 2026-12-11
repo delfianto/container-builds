@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { Check, Pencil, RefreshCw, Settings2, X } from "lucide-vue-next";
+import { Check, Pencil, RefreshCw, Settings2, X } from "@lucide/vue";
 import { toast } from "vue-sonner";
 import { BaseBadge, BaseButton, BaseCard, BaseInput } from "@/components/common";
 import { useSystemStore } from "@/stores/system";

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from "vue";
-import { AlertTriangle, CheckCircle2, Loader2, Play, RefreshCw, Scissors } from "lucide-vue-next";
+import { AlertTriangle, CheckCircle2, Loader2, Play, RefreshCw, Scissors } from "@lucide/vue";
 import { toast } from "vue-sonner";
 import { apiGet, apiPost } from "@/api/client";
 import {

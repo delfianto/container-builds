@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
-import { Loader2, Play, Square, Trophy } from "lucide-vue-next";
+import { Loader2, Play, Square, Trophy } from "@lucide/vue";
 import { toast } from "vue-sonner";
 import { type CheckpointItem } from "@shared/types";
 import { apiGet, apiPost, royaleImageUrl } from "@/api/client";

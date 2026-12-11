@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { AlertTriangle, RotateCcw, Sparkles } from "lucide-vue-next";
+import { AlertTriangle, RotateCcw, Sparkles } from "@lucide/vue";
 import { toast } from "vue-sonner";
 import { BaseButton, BaseInput, BaseModal } from "@/components/common";
 import { useRunStore } from "@/stores/run";

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Activity, ArrowRight, History, RotateCcw, Sparkles } from "lucide-vue-next";
+import { Activity, ArrowRight, History, RotateCcw, Sparkles } from "@lucide/vue";
 import { BaseButton } from "@/components/common";
 
 defineProps<{

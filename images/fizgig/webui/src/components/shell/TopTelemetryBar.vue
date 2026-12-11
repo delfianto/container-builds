@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Activity, Cpu, HardDrive, Layers } from "lucide-vue-next";
+import { Activity, Cpu, HardDrive, Layers } from "@lucide/vue";
 import { formatBytes } from "@/api/client";
 import { cleanGpuName, gpuVramPercent, resolveAvailableGpus } from "@/utils";
 import { useRunStore } from "@/stores/run";

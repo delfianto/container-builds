@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowUp, Pause, Play, Trash2 } from "lucide-vue-next";
+import { ArrowDown, ArrowUp, Pause, Play, Trash2 } from "@lucide/vue";
 import { BaseButton } from "@/components/common";
 import { useRunStore } from "@/stores/run";
 
