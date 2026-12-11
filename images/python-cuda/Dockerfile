@@ -9,7 +9,7 @@ ADD --checksum=sha256:0b9ef755f65422bcdeb65c026727c0ef06aa13106620799ba007358fd5
     /python.tar.gz
 
 FROM ${CUDA_IMAGE}
-LABEL org.opencontainers.image.title="AI CUDA base" \
+LABEL org.opencontainers.image.title="Python CUDA base" \
       org.opencontainers.image.source="https://github.com/delfianto/container-builds" \
       org.opencontainers.image.description="Python and CUDA-enabled PyTorch for ComfyUI and Fizgig"
 
