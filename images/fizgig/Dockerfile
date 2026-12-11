@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-ARG BASE_IMAGE=ubuntu:24.04
+ARG BASE_IMAGE=ubuntu:26.04
 ARG UV_VERSION=0.13.14
 
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
