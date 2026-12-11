@@ -1,0 +1,75 @@
+name: Build and publish
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postgres-image-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/delfianto/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Resolve upstream versions and check for changes
+        id: upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          upstreams="$RUNNER_TEMP/postgres-upstreams.json"
+          bash scripts/resolve-upstreams.sh > "$upstreams"
+          cat "$upstreams"
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            published=$(docker buildx imagetools inspect --format '{{json .Image}}' "$IMAGE:19" |
+              jq -r '.config.Labels["io.github.delfianto.postgres.upstream"] // ""')
+            resolved=$(sha256sum < "$upstreams" | cut -d ' ' -f1)
+            if [[ "$published" == "$resolved" ]]; then
+              echo "The published image already uses these upstream inputs."
+              exit 0
+            fi
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build the image
+        if: steps.upstream.outputs.changed == 'true'
+        run: bash scripts/build-image.sh "$RUNNER_TEMP/postgres-upstreams.json" "$IMAGE:ci"
+
+      - name: Test PostgreSQL and vector search
+        if: steps.upstream.outputs.changed == 'true'
+        run: bash tests/smoke.sh "$IMAGE:ci"
+
+      - name: Publish the tested image to GHCR
+        if: steps.upstream.outputs.changed == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+
+          build="19-$GITHUB_RUN_NUMBER"
+          if [[ "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            build="$build.$GITHUB_RUN_ATTEMPT"
+          fi
+          for tag in "$build" latest 19; do
+            docker tag "$IMAGE:ci" "$IMAGE:$tag"
+            docker push "$IMAGE:$tag"
+          done
