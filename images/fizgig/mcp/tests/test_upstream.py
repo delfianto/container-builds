@@ -117,6 +117,17 @@ class UpstreamTests(unittest.TestCase):
         ):
             self.parse_base_digest("upstream")
 
+    def test_default_base_image_comes_from_dockerfile(self):
+        with patch.object(
+            check.Path, "read_text", return_value="ARG BASE_IMAGE=ubuntu:28.04\n"
+        ):
+            self.assertEqual(check.default_base_image(), "ubuntu:28.04")
+        with (
+            patch.object(check.Path, "read_text", return_value="ARG BASE_IMAGE\n"),
+            self.assertRaisesRegex(ValueError, "No BASE_IMAGE default"),
+        ):
+            check.default_base_image()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -11,7 +11,6 @@ import subprocess
 from pathlib import Path
 
 UPSTREAM_REPOSITORY = "https://github.com/shootthesound/Fizgig.git"
-DEFAULT_BASE_IMAGE = "ubuntu:26.04"
 
 
 def command(*args: str) -> str:
@@ -30,6 +29,16 @@ def upstream_head() -> str:
     if len(lines) != 1 or len(lines[0].split()) != 2:
         raise ValueError("Could not resolve exactly one upstream HEAD")
     return revision(lines[0].split()[0])
+
+
+def default_base_image() -> str:
+    dockerfile = Path(__file__).resolve().parents[3] / "Dockerfile"
+    match = re.search(
+        r"^ARG[ \t]+BASE_IMAGE=(\S+)$", dockerfile.read_text(), re.MULTILINE
+    )
+    if match is None:
+        raise ValueError(f"No BASE_IMAGE default in {dockerfile}")
+    return match.group(1)
 
 
 def base_digest(image: str) -> str:
@@ -91,7 +100,7 @@ def resolve(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--image", required=True)
-    parser.add_argument("--base-image", default=DEFAULT_BASE_IMAGE)
+    parser.add_argument("--base-image", default="")
     parser.add_argument("--upstream-commit", default="")
     parser.add_argument(
         "--event", default=os.environ.get("GITHUB_EVENT_NAME", "workflow_dispatch")
@@ -103,7 +112,7 @@ def main() -> int:
     wrapper_ref = f"HEAD:{prefix}" if prefix else "HEAD"
     result = resolve(
         image=args.image,
-        base_image=args.base_image or DEFAULT_BASE_IMAGE,
+        base_image=args.base_image or default_base_image(),
         upstream_commit=args.upstream_commit or upstream_head(),
         wrapper_commit=command("git", "rev-parse", wrapper_ref),
         event=args.event,

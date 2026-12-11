@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       base_image:
-        description: 'Ubuntu runtime base, defaults to ubuntu:26.04 and resolves to a digest'
+        description: 'Ubuntu runtime base, defaults to the Dockerfile BASE_IMAGE and resolves to a digest'
         required: false
         type: string
       upstream_commit:
