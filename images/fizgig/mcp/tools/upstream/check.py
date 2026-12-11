@@ -11,7 +11,7 @@ import subprocess
 from pathlib import Path
 
 UPSTREAM_REPOSITORY = "https://github.com/shootthesound/Fizgig.git"
-DEFAULT_BASE_IMAGE = "ubuntu:24.04"
+DEFAULT_BASE_IMAGE = "ubuntu:26.04"
 
 
 def command(*args: str) -> str:

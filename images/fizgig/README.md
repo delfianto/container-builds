@@ -20,7 +20,7 @@ or in appdata. No application code is bind-mounted into production.
 docker build -t local/fizgig:dev -t ghcr.io/delfianto/fizgig:latest .
 ```
 
-The Dockerfile uses Ubuntu 24.04 and builds the Python 3.14 environments from
+The Dockerfile uses Ubuntu 26.04 and builds the Python 3.14 environments from
 the upstream Fizgig source at `HEAD`. It accepts an Ubuntu-compatible OS image
 through `BASE_IMAGE` and a pinned source revision through `UPSTREAM_COMMIT`.
 Source and dependency updates happen at build time. Upstream source and its
