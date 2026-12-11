@@ -21,14 +21,15 @@ or in appdata. No application code is bind-mounted into production.
 docker build -t local/fizgig:dev -t ghcr.io/delfianto/fizgig:latest .
 ```
 
-The Dockerfile defaults to the official upstream `ghcr.io/shootthesound/fizgig:latest` runtime image
-and latest `HEAD` source (or optional pinned digests/commits via build-args). Source and dependency updates happen at build time. The image never runs
-upstream's cloud entrypoint, clones source at startup, or installs packages on a
-restart. Upstream source and its licence stay in `/opt/Fizgig`. Building pulls the
-runtime image and Python dependencies, but never model weights.
+The Dockerfile uses Ubuntu 24.04 and builds the Python 3.14 environments from
+the upstream Fizgig source at `HEAD`. It accepts an Ubuntu-compatible OS image
+through `BASE_IMAGE` and a pinned source revision through `UPSTREAM_COMMIT`.
+Source and dependency updates happen at build time. Upstream source and its
+licence stay in `/opt/Fizgig`. Model weights come from the deployment mounts.
 
 The GitHub workflow checks upstream HEAD nightly, fingerprints the source,
 runtime-image digest and wrapper commit, and skips an already published build.
+CI blocks publication when the compressed Linux amd64 image layers exceed 4.25 GB.
 Pushes to `main` publish `ghcr.io/delfianto/fizgig:latest` through GitHub Actions
 using `GITHUB_TOKEN` with package write permission. Compose uses that image name
 directly. Scheduled builds publish a new image when upstream inputs change;

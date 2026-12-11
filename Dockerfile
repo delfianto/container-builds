@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-ARG BASE_IMAGE=ghcr.io/shootthesound/fizgig:latest
+ARG BASE_IMAGE=ubuntu:24.04
 ARG UV_VERSION=0.13.14
 
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
@@ -13,7 +13,18 @@ RUN bun install --frozen-lockfile
 COPY webui/ ./
 RUN bun run build
 
-FROM ${BASE_IMAGE} AS python-build
+FROM ${BASE_IMAGE} AS runtime-base
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
+    INSIGHTFACE_HOME=/workspace/.insightface XDG_CACHE_HOME=/workspace/.cache
+# Triton needs gcc and libc headers at runtime. Managed Python supplies Python.h.
+RUN apt-get -o Acquire::Retries=3 update \
+    && DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+        ca-certificates curl git gcc libc6-dev \
+        libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 \
+        fontconfig fonts-dejavu-core fonts-liberation \
+    && rm -rf /var/lib/apt/lists/*
+
+FROM runtime-base AS python-build
 ARG UPSTREAM_COMMIT=HEAD
 ARG PYTHON_VERSION=3.14.10
 ARG UV_VERSION
@@ -49,15 +60,13 @@ RUN uv python install --no-bin "${PYTHON_VERSION}" \
     && uv pip check --python /opt/venv/bin/python \
     && uv pip check --python /opt/fizgig-mcp/bin/python
 
-FROM ${BASE_IMAGE}
+FROM runtime-base
 ARG UPSTREAM_COMMIT=HEAD
 LABEL org.opencontainers.image.title="Fizgig" \
     org.opencontainers.image.source="https://github.com/delfianto/fizgig-docker" \
     org.opencontainers.image.description="Fizgig with Linear-dark WebUI, read-only local manifests and offline model workers" \
     io.github.delfianto.fizgig.upstream-revision="${UPSTREAM_COMMIT}"
 
-# The inherited virtualenv is tied to the base image's Python ABI.
-RUN rm -rf /opt/venv /opt/fizgig-mcp
 COPY --from=python-build /opt/python /opt/python
 COPY --from=python-build /opt/venv /opt/venv
 COPY --from=python-build /opt/fizgig-mcp /opt/fizgig-mcp
