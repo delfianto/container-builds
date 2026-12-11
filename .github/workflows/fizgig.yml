@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       base_image:
-        description: 'Ubuntu runtime base, defaults to the Dockerfile BASE_IMAGE and resolves to a digest'
+        description: 'Compatible Python CUDA base, defaults to the Dockerfile BASE_IMAGE'
         required: false
         type: string
       upstream_commit:
@@ -95,6 +95,9 @@ jobs:
     permissions:
       contents: read
       packages: write
+    env:
+      RELEASE_IMAGE: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && vars.PUBLISH_FIZGIG == 'true' }}
+      IMAGE_REPOSITORY: ghcr.io/${{ github.repository_owner }}/fizgig
     steps:
       - uses: actions/checkout@v7
       - name: Free runner space for the CUDA build and OCI export
@@ -114,45 +117,52 @@ jobs:
           labels: |
             io.github.delfianto.fizgig.upstream-revision=${{ needs.resolve.outputs.upstream_commit }}
             io.github.delfianto.fizgig.base-digest=${{ needs.resolve.outputs.base_digest }}
-      - name: Build the release image as an OCI layout
+      - uses: docker/login-action@v4
+        if: env.RELEASE_IMAGE == 'true'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build the release image
+        id: build
         uses: docker/build-push-action@v7
         with:
           context: images/fizgig
           platforms: linux/amd64
-          outputs: type=oci,dest=${{ runner.temp }}/fizgig-oci,tar=false
+          outputs: ${{ env.RELEASE_IMAGE == 'true' && format('type=image,name={0},push=true,push-by-digest=true,name-canonical=true', env.IMAGE_REPOSITORY) || format('type=oci,dest={0}/fizgig-oci,tar=false', runner.temp) }}
+          cache-from: type=gha,scope=fizgig-image
+          cache-to: ${{ env.RELEASE_IMAGE == 'true' && 'type=gha,scope=fizgig-image,mode=max,ignore-error=true' || '' }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             BASE_IMAGE=${{ needs.resolve.outputs.base_image }}
             UPSTREAM_COMMIT=${{ needs.resolve.outputs.upstream_commit }}
       - name: Check compressed image size
         shell: bash
-        run: |
-          python3 docker/check-image-size.py "$RUNNER_TEMP/fizgig-oci" 4250000000 \
-            | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Publish the checked image
-        if: github.event_name != 'pull_request' && vars.PUBLISH_FIZGIG == 'true'
         env:
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          if [[ "$RELEASE_IMAGE" == true ]]; then
+            python3 docker/check-image-size.py --registry "$IMAGE_REPOSITORY@$IMAGE_DIGEST" 4250000000
+          else
+            python3 docker/check-image-size.py "$RUNNER_TEMP/fizgig-oci" 4250000000
+          fi | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Tag the checked image in GHCR
+        if: env.RELEASE_IMAGE == 'true'
+        env:
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
           IMAGE_TAGS: ${{ steps.meta.outputs.tags }}
           BUILD_TAG: ${{ needs.resolve.outputs.build_tag }}
-          IMAGE_OWNER: ${{ github.repository_owner }}
-          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends skopeo
-          printf '%s\n' "$REGISTRY_TOKEN" | skopeo login \
-            --authfile "$RUNNER_TEMP/fizgig-auth.json" \
-            --username "$GITHUB_ACTOR" --password-stdin ghcr.io
-          publish() {
-            skopeo copy --all --preserve-digests --retry-times 3 \
-              --dest-authfile "$RUNNER_TEMP/fizgig-auth.json" \
-              "oci:$RUNNER_TEMP/fizgig-oci" "docker://$1"
-          }
-          fingerprint="ghcr.io/${IMAGE_OWNER,,}/fizgig:$BUILD_TAG"
+          set -euo pipefail
+          fingerprint="$IMAGE_REPOSITORY:$BUILD_TAG"
+          tags=()
           while IFS= read -r tag; do
             if [[ -n "$tag" && "$tag" != "$fingerprint" ]]; then
-              publish "$tag"
+              tags+=(--tag "$tag")
             fi
           done <<< "$IMAGE_TAGS"
+          docker buildx imagetools create --prefer-index=false "${tags[@]}" "$IMAGE_REPOSITORY@$IMAGE_DIGEST"
           # Nightly runs skip once the fingerprint exists, so publish it last.
-          publish "$fingerprint"
+          docker buildx imagetools create --prefer-index=false --tag "$fingerprint" "$IMAGE_REPOSITORY@$IMAGE_DIGEST"

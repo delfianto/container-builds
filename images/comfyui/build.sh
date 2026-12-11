@@ -21,10 +21,10 @@ runtime_target=false
 for arg do
     case "$arg" in
         --help|-h)
-            printf 'Usage: ./build.sh [--version VERSION] [BAKE OPTIONS] [TARGETS]\n\nOmit --version (or use latest) for the latest stable ComfyUI release.\nBuilds ghcr.io/delfianto/comfyui-app:latest and :vX.Y.Z, with CUDA and DLSS, plus comfyui-proxy.\nUse target proxy to build only the official local API proxy.\nUse target base to build only the reusable CUDA/PyTorch base.\n'
+            printf 'Usage: ./build.sh [--version VERSION] [BAKE OPTIONS] [TARGETS]\n\nOmit --version (or use latest) for the latest stable ComfyUI release.\nBuilds ghcr.io/delfianto/comfyui-app:latest and :X.Y.Z, with CUDA and DLSS, plus comfyui-proxy.\nUse target proxy to build only the official local API proxy.\n'
             exit 0
             ;;
-        base|proxy) needs_version=false ;;
+        proxy) needs_version=false ;;
         comfyui|default) runtime_target=true ;;
     esac
 done

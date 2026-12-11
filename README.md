@@ -6,10 +6,14 @@ deployment definitions, mounts, and service configuration.
 
 | Project | Published images | Compose project |
 | --- | --- | --- |
-| [ComfyUI](images/comfyui/) | `ghcr.io/delfianto/comfyui-app:latest`<br>`ghcr.io/delfianto/comfyui-proxy:latest`<br>`ghcr.io/delfianto/comfyui-cuda:13.4.2-base-ubuntu26.04` | [`ai/comfyui`](https://github.com/delfianto/compose/tree/main/ai/comfyui) |
+| [ComfyUI](images/comfyui/) | `ghcr.io/delfianto/comfyui-app:latest`<br>`ghcr.io/delfianto/comfyui-proxy:latest` | [`ai/comfyui`](https://github.com/delfianto/compose/tree/main/ai/comfyui) |
 | [Fizgig](images/fizgig/) | `ghcr.io/delfianto/fizgig:latest` | [`ai/fizgig`](https://github.com/delfianto/compose/tree/main/ai/fizgig) |
 | [Ostris AI Toolkit](images/ai-toolkit/) | `ghcr.io/delfianto/ai-toolkit:latest` | [`ai/toolkit`](https://github.com/delfianto/compose/tree/main/ai/toolkit) |
 | [PostgreSQL](images/postgres/) | `ghcr.io/delfianto/postgres:19` and `:latest` | [`db/postgres`](https://github.com/delfianto/compose/tree/main/db/postgres) |
+
+ComfyUI and Fizgig share [`ghcr.io/delfianto/python-cuda:13.5.1`](docs/python-cuda.md),
+also available as `:latest`. The base includes Ubuntu 26.04, NVIDIA CUDA
+13.5.1, Python 3.14.11 and the stable PyTorch 2.15 CUDA 13.4 wheels.
 
 ## Build locally
 
@@ -30,13 +34,15 @@ docker build -t local/ai-toolkit:dev images/ai-toolkit
 each project on its own schedule. A change to a project's directory or
 workflow can trigger that project's pipeline. Use the relevant workflow's
 **Run workflow** button for pinned upstream builds and release options.
-Each image keeps its own tags, upstream versions, and dependency pins.
+The **Python CUDA base** workflow publishes the shared base when its sources
+change or when dispatched manually. Fizgig and ComfyUI check the base digest
+when deciding whether to rebuild.
 
 Publishing requires GHCR write access for this repository and the
 corresponding repository variable set to `true`. Use `PUBLISH_COMFYUI`,
 `PUBLISH_FIZGIG`, `PUBLISH_AI_TOOLKIT`, or `PUBLISH_POSTGRES`. Fizgig checks
-the compressed image size before pushing. PostgreSQL runs database and vector
-search smoke tests before pushing.
+the compressed image size before applying release tags. PostgreSQL runs database
+and vector search smoke tests before pushing.
 
 A new image is available to pull after a successful release. Service updates
 are managed from the [Compose repository](https://github.com/delfianto/compose).

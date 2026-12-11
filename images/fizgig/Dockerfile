@@ -1,8 +1,5 @@
 # syntax=docker/dockerfile:1
-ARG BASE_IMAGE=ubuntu:26.04
-ARG UV_VERSION=0.13.14
-
-FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
+ARG BASE_IMAGE=ghcr.io/delfianto/python-cuda:13.5.1
 
 FROM oven/bun:1-slim AS webui-build
 # The Vue content mapper runs in Node during the TypeScript build.
@@ -17,28 +14,8 @@ RUN bun install --frozen-lockfile
 COPY webui/ ./
 RUN bun run build
 
-FROM ${BASE_IMAGE} AS runtime-base
-ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
-    INSIGHTFACE_HOME=/workspace/.insightface XDG_CACHE_HOME=/workspace/.cache
-# Triton needs gcc and libc headers at runtime. Managed Python supplies Python.h.
-RUN apt-get -o Acquire::Retries=3 update \
-    && DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-        ca-certificates curl git gcc libc6-dev \
-        libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 \
-        fontconfig fonts-dejavu-core fonts-liberation \
-    && rm -rf /var/lib/apt/lists/*
-
-FROM runtime-base AS python-build
+FROM ${BASE_IMAGE} AS fizgig-source
 ARG UPSTREAM_COMMIT=HEAD
-ARG PYTHON_VERSION=3.14.10
-ARG UV_VERSION
-ENV UV_PYTHON_INSTALL_DIR=/opt/python UV_NO_CACHE=1 PATH="/usr/local/bin:${PATH}"
-COPY --from=uv /uv /usr/local/bin/uv
-# Build source distributions when an upstream pin does not have a wheel.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends g++ make \
-    && rm -rf /var/lib/apt/lists/*
-
 WORKDIR /opt/Fizgig
 RUN git init . \
     && git remote add origin https://github.com/shootthesound/Fizgig.git \
@@ -54,29 +31,35 @@ RUN git init . \
     fi \
     && git rev-parse HEAD > /etc/fizgig-upstream-revision
 
-COPY docker/mcp-requirements.txt /tmp/mcp-requirements.txt
-RUN uv python install --no-bin "${PYTHON_VERSION}" \
-    && uv venv --clear --seed --managed-python --python "${PYTHON_VERSION}" /opt/venv \
-    && uv pip install --python /opt/venv/bin/python "uv==${UV_VERSION}" \
-    && /opt/venv/bin/python uv_install_deps.py requirements.txt /opt/venv \
-    && uv venv --clear --seed --managed-python --python "${PYTHON_VERSION}" /opt/fizgig-mcp \
-    && uv pip install --python /opt/fizgig-mcp/bin/python -r /tmp/mcp-requirements.txt \
-    && uv pip check --python /opt/venv/bin/python \
-    && uv pip check --python /opt/fizgig-mcp/bin/python
-
-FROM runtime-base
-ARG UPSTREAM_COMMIT=HEAD
+FROM ${BASE_IMAGE}
 LABEL org.opencontainers.image.title="Fizgig" \
     org.opencontainers.image.source="https://github.com/delfianto/container-builds" \
-    org.opencontainers.image.description="Fizgig with Linear-dark WebUI, read-only local manifests and offline model workers" \
-    io.github.delfianto.fizgig.upstream-revision="${UPSTREAM_COMMIT}"
+    org.opencontainers.image.description="Fizgig with Linear-dark WebUI, read-only local manifests and offline model workers"
 
-COPY --from=python-build /opt/python /opt/python
-COPY --from=python-build /opt/venv /opt/venv
-COPY --from=python-build /opt/fizgig-mcp /opt/fizgig-mcp
-COPY --from=python-build /opt/Fizgig /opt/Fizgig
-COPY --from=python-build /etc/fizgig-upstream-revision /etc/fizgig-upstream-revision
-ENV VIRTUAL_ENV=/opt/venv PATH="/opt/venv/bin:${PATH}"
+RUN apt-get -o Acquire::Retries=3 update \
+    && DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+        curl libsm6 libxext6 libxrender1 fontconfig fonts-dejavu-core fonts-liberation \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy only dependency inputs before installing so upstream source changes can reuse this layer.
+COPY --from=fizgig-source /opt/Fizgig/requirements.txt /opt/Fizgig/uv_install_deps.py /tmp/fizgig-deps/
+RUN --mount=type=cache,target=/root/.cache/uv \
+    apt-get -o Acquire::Retries=3 update \
+    && DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 install -y --no-install-recommends g++ make \
+    && uv pip install --python "${VIRTUAL_ENV}/bin/python" "uv==$(uv --version | cut -d ' ' -f 2)" \
+    && python /tmp/fizgig-deps/uv_install_deps.py /tmp/fizgig-deps/requirements.txt "${VIRTUAL_ENV}" \
+    && uv pip check --python "${VIRTUAL_ENV}/bin/python" \
+    && apt-get purge -y --auto-remove g++ make \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY docker/mcp-requirements.txt /tmp/mcp-requirements.txt
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv venv --seed --python "$(readlink -f "${VIRTUAL_ENV}/bin/python")" /opt/fizgig-mcp \
+    && uv pip install --python /opt/fizgig-mcp/bin/python -r /tmp/mcp-requirements.txt \
+    && uv pip check --python /opt/fizgig-mcp/bin/python
+
+COPY --from=fizgig-source /opt/Fizgig /opt/Fizgig
+COPY --from=fizgig-source /etc/fizgig-upstream-revision /etc/fizgig-upstream-revision
 COPY mcp/src /opt/fizgig-local
 COPY --from=webui-build /build/webui/dist /opt/fizgig-webui
 COPY docker/fizgig-local.pth /tmp/fizgig-local.pth
@@ -86,6 +69,7 @@ RUN python3 -c 'import pathlib,site,shutil; shutil.copy("/tmp/fizgig-local.pth",
     && mkdir -p /workspace/user_data /workspace/models /opt/Fizgig/user_data \
     && ln -s /workspace/models /opt/Fizgig/user_data/models
 ENV FIZGIG_OFFLINE=1 FIZGIG_POD=0 FIZGIG_HOME=/workspace \
+    PIP_NO_CACHE_DIR=1 INSIGHTFACE_HOME=/workspace/.insightface XDG_CACHE_HOME=/workspace/.cache \
     FIZGIG_USER_DATA=/workspace/user_data \
     FIZGIG_MODEL_CATALOG=/etc/fizgig/models.json \
     FIZGIG_WEBUI_DIST=/opt/fizgig-webui \
@@ -94,6 +78,8 @@ ENV FIZGIG_OFFLINE=1 FIZGIG_POD=0 FIZGIG_HOME=/workspace \
     HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
 # The repository-root fizgig.py shadows the package for python -c/-m imports.
 WORKDIR /workspace
+ARG UPSTREAM_COMMIT=HEAD
+LABEL io.github.delfianto.fizgig.upstream-revision="${UPSTREAM_COMMIT}"
 # Catch upstream preference/registry and WebUI gateway changes before publishing; no model loads.
 RUN test -f /opt/fizgig-webui/index.html \
     && test "$(python3 --version)" = "$(/opt/fizgig-mcp/bin/python --version)" \
