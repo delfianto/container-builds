@@ -71,11 +71,7 @@ jobs:
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           trap 'docker logout ghcr.io >/dev/null' EXIT
 
-          build="19-$GITHUB_RUN_ID"
-          if [[ "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
-            build="$build.$GITHUB_RUN_ATTEMPT"
-          fi
-          for tag in "$build" latest 19; do
+          for tag in 19 latest; do
             docker tag "$IMAGE:ci" "$IMAGE:$tag"
             docker push "$IMAGE:$tag"
           done
