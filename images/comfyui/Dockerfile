@@ -32,7 +32,8 @@ ARG COMFYUI_VERSION=latest
 ENV COMFYUI_REF=${COMFYUI_REF} \
     COMFYUI_VERSION=${COMFYUI_VERSION} \
     COMFYUI_AUTO_UPDATE=false
-LABEL org.opencontainers.image.version=${COMFYUI_VERSION}
+LABEL org.opencontainers.image.version=${COMFYUI_VERSION} \
+      org.opencontainers.image.source="https://github.com/delfianto/container-builds"
 COPY --chmod=755 resolve-comfy-ref.py /usr/local/bin/comfy-resolve-ref
 
 RUN git init "${COMFYUI_DIR}" \
