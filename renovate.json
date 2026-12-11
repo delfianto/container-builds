@@ -86,6 +86,13 @@
       ]
     },
     {
+      "description": "Raise the MCP Python compatibility floor alongside an intentional runtime migration",
+      "matchFileNames": ["images/fizgig/mcp/pyproject.toml"],
+      "matchDepTypes": ["requires-python"],
+      "matchPackageNames": ["python"],
+      "enabled": false
+    },
+    {
       "description": "Group GitHub Actions updates",
       "matchManagers": [
         "github-actions"

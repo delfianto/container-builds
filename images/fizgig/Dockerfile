@@ -1,12 +1,16 @@
 # syntax=docker/dockerfile:1
-ARG BASE_IMAGE=ubuntu:24.04
+ARG BASE_IMAGE=ubuntu:26.04
 ARG UV_VERSION=0.13.14
 
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
 
 FROM oven/bun:1-slim AS webui-build
 # The Vue content mapper runs in Node during the TypeScript build.
-COPY --from=node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:26.15.0-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+# The Node 26 executable links against libatomic, which Bun's image omits.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libatomic1 \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /build/webui
 COPY webui/package.json webui/bun.lock ./
 RUN bun install --frozen-lockfile
