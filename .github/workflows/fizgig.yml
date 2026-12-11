@@ -130,8 +130,8 @@ jobs:
           context: images/fizgig
           platforms: linux/amd64
           outputs: ${{ env.RELEASE_IMAGE == 'true' && format('type=image,name={0},push=true,push-by-digest=true,name-canonical=true', env.IMAGE_REPOSITORY) || format('type=oci,dest={0}/fizgig-oci,tar=false', runner.temp) }}
-          cache-from: type=gha,scope=fizgig-image
-          cache-to: ${{ env.RELEASE_IMAGE == 'true' && 'type=gha,scope=fizgig-image,mode=max,ignore-error=true' || '' }}
+          cache-from: type=registry,ref=${{ env.IMAGE_REPOSITORY }}:latest
+          cache-to: ${{ env.RELEASE_IMAGE == 'true' && 'type=inline' || '' }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             BASE_IMAGE=${{ needs.resolve.outputs.base_image }}
