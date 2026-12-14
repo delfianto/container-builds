@@ -28,7 +28,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Setup Node for the Vue content mapper
+      - name: Setup Node for vue-tsc
         uses: actions/setup-node@v7
         with:
           node-version: 26.15.0
@@ -36,7 +36,7 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: "1.4.5"
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -44,7 +44,7 @@ jobs:
       - name: Code formatting and lint check (Oxfmt & Oxlint)
         run: bun run check
 
-      - name: Native TypeScript 7 Typecheck
+      - name: Vue and server type checks
         run: bun run typecheck
 
       - name: Unit Tests (Vitest)

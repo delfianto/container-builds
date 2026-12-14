@@ -52,10 +52,10 @@
       ]
     },
     {
-      "description": "Keep TypeScript and Content Mapper aligned",
+      "description": "Keep vue-tsc and TypeScript together",
       "matchPackageNames": [
-        "typescript",
-        "@vue/content-mapper"
+        "vue-tsc",
+        "typescript"
       ],
       "groupName": "typescript-toolchain",
       "labels": [
@@ -64,15 +64,20 @@
       ]
     },
     {
-      "description": "Keep Vite+ core toolchain grouped",
+      "description": "Update Vite+ with its exact core alias and test packages even when their major versions change separately",
+      "matchDatasources": [
+        "npm"
+      ],
       "matchPackageNames": [
         "vite-plus",
         "@voidzero-dev/vite-plus-core",
-        "@tailwindcss/vite",
-        "@vitejs/plugin-vue",
-        "vitest"
+        "vitest",
+        "@vitest/**"
       ],
-      "groupName": "vite-plus-toolchain"
+      "groupName": "Vite+ toolchain",
+      "separateMajorMinor": false,
+      "enabled": true,
+      "automerge": false
     },
     {
       "description": "Keep MCP Python dependencies updated",
@@ -87,9 +92,15 @@
     },
     {
       "description": "Raise the MCP Python compatibility floor alongside an intentional runtime migration",
-      "matchFileNames": ["images/fizgig/mcp/pyproject.toml"],
-      "matchDepTypes": ["requires-python"],
-      "matchPackageNames": ["python"],
+      "matchFileNames": [
+        "images/fizgig/mcp/pyproject.toml"
+      ],
+      "matchDepTypes": [
+        "requires-python"
+      ],
+      "matchPackageNames": [
+        "python"
+      ],
       "enabled": false
     },
     {
@@ -102,6 +113,16 @@
         "ci",
         "github-actions"
       ]
+    },
+    {
+      "description": "Use the stable compiler API supported by vue-tsc and svelte-check",
+      "matchDatasources": [
+        "npm"
+      ],
+      "matchPackageNames": [
+        "typescript"
+      ],
+      "allowedVersions": "<7"
     }
   ],
   "includePaths": [

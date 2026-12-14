@@ -8,18 +8,18 @@ This directory contains the high-density Linear-style Web UI for Fizgig, a web-b
 
 | Layer                      | Technology                      | Version / Configuration                                                                                                      |
 | :------------------------- | :------------------------------ | :--------------------------------------------------------------------------------------------------------------------------- |
-| **Package Manager**        | Bun                             | `bun@1.4.4`                                                                                                                  |
-| **Framework**              | Vue 3                           | `^3.5.45` (Composition API, `<script setup lang="ts">`)                                                                      |
-| **Build & Dev Tool**       | Vite Plus                       | `1.6.0` (`@voidzero-dev/vite-plus-core`)                                                                                     |
-| **Type System**            | TypeScript                      | `^7.0.2` (Strict, project references `tsconfig.json` & `tsconfig.node.json`)                                                 |
-| **Styling**                | Tailwind CSS v4 & DaisyUI 5     | `@tailwindcss/vite` `^4.3.5`, `daisyui` `^5.7.50` (`fizgig` theme)                                                           |
+| **Package Manager**        | Bun                             | `bun@1.4.5`                                                                                                                  |
+| **Framework**              | Vue 3                           | `^3.5.47` (Composition API, `<script setup lang="ts">`)                                                                      |
+| **Build & Dev Tool**       | Vite Plus                       | `1.10.0` (`@voidzero-dev/vite-plus-core@8.4.2000`)                                                                           |
+| **Type System**            | TypeScript                      | `6.0.3` (Strict, project references `tsconfig.json` & `tsconfig.node.json`)                                                  |
+| **Styling**                | Tailwind CSS v4 & DaisyUI 5     | `@tailwindcss/vite` `^4.3.5`, `daisyui` `^5.8.3` (`fizgig` theme)                                                            |
 | **Design System**          | Linear Dark Architecture        | 4-step near-black elevations (`#08090a` to `#111318`), rationed indigo accent (`#5e6ad2`), zero drop-shadows, 1px hairlines  |
 | **Typography**             | Inter & JetBrains Mono Variable | `@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono`                                                          |
 | **State Management**       | Pinia                           | `^4.1.0` (`useComposerStore`, `useRunStore`, `useSchemaStore`, `useSystemStore`, `usePlanOverlayStore`)                      |
-| **Router**                 | Vue Router                      | `^5.4.0` (HTML5 history mode: `/cockpit`, `/composer`, `/datasets`, `/workbench`, `/system`)                                 |
-| **Primitives & Icons**     | Reka UI & Lucide                | `reka-ui` `^2.11.0`, `@lucide/vue` `^1.90.0`                                                                                 |
-| **Validation & Utilities** | Zod & VueUse                    | `zod` `^4.6.7`, `@vueuse/core` `^15.0.0`                                                                                     |
-| **Notifications**          | Vue Sonner                      | `vue-sonner` `^2.0.9`                                                                                                        |
+| **Router**                 | Vue Router                      | `^5.7.1` (HTML5 history mode: `/cockpit`, `/composer`, `/datasets`, `/workbench`, `/system`)                                 |
+| **Primitives & Icons**     | Reka UI & Lucide                | `reka-ui` `^2.12.0`, `@lucide/vue` `^1.91.0`                                                                                 |
+| **Validation & Utilities** | Zod & VueUse                    | `zod` `^4.6.7`, `@vueuse/core` `^15.1.0`                                                                                     |
+| **Notifications**          | Vue Sonner                      | `vue-sonner` `^2.1.0`                                                                                                        |
 | **Linter & Formatter**     | oxlint & oxfmt                  | Configured via `.oxlintrc.json` and `.oxfmtrc.json`                                                                          |
 | **Backend Proxy & Server** | Vite Middleware & Node HTTP     | `server/fizgig-proxy.ts` & `server/prod-server.ts` (`bun run start`, async `nvidia-smi` telemetry, auto-auth, SSE streaming) |
 
