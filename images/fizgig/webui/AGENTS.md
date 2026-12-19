@@ -8,10 +8,10 @@ This directory contains the high-density Linear-style Web UI for Fizgig, a web-b
 
 | Layer                      | Technology                      | Version / Configuration                                                                                                      |
 | :------------------------- | :------------------------------ | :--------------------------------------------------------------------------------------------------------------------------- |
-| **Package Manager**        | Bun                             | `bun@1.4.4`                                                                                                                  |
-| **Framework**              | Vue 3                           | `^3.5.45` (Composition API, `<script setup lang="ts">`)                                                                      |
-| **Build & Dev Tool**       | Vite Plus                       | `1.6.0` (`@voidzero-dev/vite-plus-core`)                                                                                     |
-| **Type System**            | TypeScript                      | `^7.0.2` (Strict, project references `tsconfig.json` & `tsconfig.node.json`)                                                 |
+| **Package Manager**        | Bun                             | `bun@1.4.5`                                                                                                                  |
+| **Framework**              | Vue 3                           | `^3.5.48` (Composition API, `<script setup lang="ts">`)                                                                      |
+| **Build & Dev Tool**       | Vite Plus                       | `1.11.1` / Core `8.4.4001`                                                                                                   |
+| **Type System**            | TypeScript                      | `7.1.2` with `@vue/content-mapper` (strict Vue checks)                                                                       |
 | **Styling**                | Tailwind CSS v4 & DaisyUI 5     | `@tailwindcss/vite` `^4.3.5`, `daisyui` `^5.7.50` (`fizgig` theme)                                                           |
 | **Design System**          | Linear Dark Architecture        | 4-step near-black elevations (`#08090a` to `#111318`), rationed indigo accent (`#5e6ad2`), zero drop-shadows, 1px hairlines  |
 | **Typography**             | Inter & JetBrains Mono Variable | `@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono`                                                          |
