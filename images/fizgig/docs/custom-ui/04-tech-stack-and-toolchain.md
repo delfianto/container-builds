@@ -2,14 +2,14 @@
 
 ## 1. Core Stack Matrix
 
-The frontend lives in `/srv/project/github/fizgig-docker/ui/` and uses the modern **VoidZero Vite+ / Vue 3.5 / TypeScript 7.x / Tailwind CSS 4 / DaisyUI 5** stack consistent with sibling repositories (`stash-tools`, `orange-loaf`, `inkwell`, `schema-form`).
+The frontend lives in `images/fizgig/webui/` and uses the modern **VoidZero Vite+ / Vue 3.5 / TypeScript 7.x / Tailwind CSS 4 / DaisyUI 5** stack consistent with sibling repositories (`stash-tools`, `orange-loaf`, `inkwell`, `schema-form`).
 
 | Layer | Package & Version | Role |
 | --- | --- | --- |
-| **Unified Toolchain & Bundler** | `vite-plus` (`1.5.0`) + `@voidzero-dev/vite-plus-core` (`1.5.0`) | Single CLI (`vp`) wrapping Rolldown-powered Vite builds, dev server, Oxlint, Oxfmt, and Vitest. |
+| **Unified Toolchain & Bundler** | `vite-plus` (`1.11.1`) + `@voidzero-dev/vite-plus-core` (`8.4.4001`) | Single CLI (`vp`) wrapping Rolldown-powered Vite builds, dev server, Oxlint, Oxfmt, and Vitest. |
 | **Linter & Formatter** | `oxlint` + `oxlint-tsgolint` + `oxfmt` (via `vp check`) | Rust-native linting and formatting via `.oxlintrc.json` and `.oxfmtrc.json`. |
-| **TypeScript Compiler** | `typescript` (`^7.0.2` / `@typescript/native` `tsgo`) + `vue-tsc` (`^3.3.14`) | Native TypeScript 7.x type checking + Vue SFC template verification in strict mode. |
-| **UI Framework** | `vue` (`^3.5.45`) + `@vitejs/plugin-vue` (`^6.0.10`) | `<script setup lang="ts">` Composition API, reactivity system, and custom directives. |
+| **TypeScript Compiler** | `typescript` (`7.1.2`) + `@vue/content-mapper` (`4.0.0-alpha.14`) | Native TypeScript 7.x type checking + Vue SFC template verification in strict mode. |
+| **UI Framework** | `vue` (`^3.5.48`) + `@vitejs/plugin-vue` (`^6.1.2`) | `<script setup lang="ts">` Composition API, reactivity system, and custom directives. |
 | **State Management** | `pinia` (`^4.1.0`) | Modular composition stores with strict separation between live telemetry (`useRunStore`) and draft configuration (`useComposerStore`). |
 | **Routing** | `vue-router` (`^5.4.0`) | Client-side routing across `/cockpit`, `/composer`, `/datasets`, `/workbench`, and `/system`. |
 | **CSS & Design System** | `tailwindcss` (`^4.3.5`) + `@tailwindcss/vite` (`^4.3.5`) + `daisyui` (`^5.7.50`) | CSS-first Tailwind v4 engine + DaisyUI 5 semantic primitives restyled with the `fizgig` Linear-dark theme. |
@@ -82,55 +82,13 @@ The frontend lives in `/srv/project/github/fizgig-docker/ui/` and uses the moder
 
 ## 3. Configuration Files Specification
 
-### 3.1 `ui/package.json`
+### 3.1 WebUI package and type checks
 
-```json
-{
-  "name": "fizgig-ui",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "vp dev",
-    "build": "vue-tsc -p tsconfig.json --noEmit && vp build",
-    "typecheck": "vue-tsc -p tsconfig.json --noEmit",
-    "check": "vp fmt --check -c .oxfmtrc.json && vp lint -c .oxlintrc.json",
-    "check:fix": "vp fmt --write -c .oxfmtrc.json && vp lint -c .oxlintrc.json --fix",
-    "lint": "vp lint -c .oxlintrc.json src shared",
-    "format": "vp fmt --write -c .oxfmtrc.json",
-    "test": "vp test run"
-  },
-  "dependencies": {
-    "@fontsource-variable/inter": "^5.3.0",
-    "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "@vueuse/core": "^15.0.0",
-    "lucide-vue-next": "^1.0.0",
-    "pinia": "^4.1.0",
-    "reka-ui": "^2.11.0",
-    "vue": "^3.5.45",
-    "vue-router": "^5.4.0",
-    "vue-sonner": "^2.0.9",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "^26.6.6",
-    "@typescript/native": "npm:typescript@7.0.2",
-    "@vitejs/plugin-vue": "^6.0.10",
-    "@voidzero-dev/vite-plus-core": "1.5.0",
-    "daisyui": "^5.7.50",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2",
-    "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
-    "vite-plus": "1.5.0",
-    "vitest": "^5.1.0",
-    "vue-tsc": "^3.3.14"
-  },
-  "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0"
-  }
-}
-```
+See the checked-in [package.json](../../webui/package.json) and
+[tsconfig.json](../../webui/tsconfig.json) for the exact pins and mapper config.
+Use `bun run typecheck` to check both Vue templates and the Node configuration.
+The frontend check passes `--runExternalCode` so native TypeScript can load the
+pinned Vue mapper. Type-aware lint keeps its separate mapper opt-in.
 
 ### 3.2 `ui/vite.config.ts`
 
