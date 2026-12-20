@@ -1,9 +1,12 @@
 # syntax=docker/dockerfile:1
 ARG BASE_IMAGE=ghcr.io/delfianto/python-cuda:13.5.1
+ARG UV_VERSION=0.14.0
 
-FROM oven/bun:1-slim AS webui-build
+FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
+
+FROM oven/bun:1.5.0-slim AS webui-build
 # The Vue content mapper runs in Node during the TypeScript build.
-COPY --from=node:26.15.0-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:26.15.1-bookworm-slim /usr/local/bin/node /usr/local/bin/node
 # The Node 26 executable links against libatomic, which Bun's image omits.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libatomic1 \
@@ -35,6 +38,8 @@ FROM ${BASE_IMAGE}
 LABEL org.opencontainers.image.title="Fizgig" \
     org.opencontainers.image.source="https://github.com/delfianto/container-builds" \
     org.opencontainers.image.description="Fizgig with Linear-dark WebUI, read-only local manifests and offline model workers"
+
+COPY --from=uv /uv /uvx /usr/local/bin/
 
 RUN apt-get -o Acquire::Retries=3 update \
     && DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 install -y --no-install-recommends \

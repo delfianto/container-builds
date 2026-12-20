@@ -26,11 +26,12 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Setup uv
         uses: astral-sh/setup-uv@v10.4.2
         with:
+          version: 0.14.0
           enable-cache: true
           working-directory: images/fizgig/mcp
 
