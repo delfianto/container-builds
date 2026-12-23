@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import urllib.request
@@ -19,12 +20,17 @@ def resolve_ref(repository: str, requested: str) -> str:
     if match is None:
         raise ValueError("latest-stable requires an HTTPS GitHub repository URL")
     owner, repo = match.groups()
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "comfyui-runtime",
+    }
+    # GitHub Actions supplies a short-lived, read-only token. Local builds
+    # may omit it and use GitHub's public API without authentication.
+    if token := os.environ.get("GH_TOKEN"):
+        headers["Authorization"] = f"Bearer {token}"
     request = urllib.request.Request(
         f"https://api.github.com/repos/{owner}/{repo}/releases/latest",
-        headers={
-            "Accept": "application/vnd.github+json",
-            "User-Agent": "comfyui-runtime",
-        },
+        headers=headers,
     )
     with urllib.request.urlopen(request, timeout=20) as response:
         payload = cast(bytes, response.read())

@@ -34,7 +34,6 @@ defaults:
 
 permissions:
   contents: read
-  packages: write
 
 concurrency:
   group: comfyui-build-${{ github.ref_name }}
@@ -46,15 +45,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Test release resolver
+        run: python3 -m unittest discover -s tests
       - uses: docker/setup-buildx-action@v3
       - run: ./build.sh --check comfyui proxy
+        env:
+          GH_TOKEN: ${{ github.token }}
       - if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           ./build.sh --set 'comfyui.output=type=cacheonly' \
             --set 'comfyui.cache-from=type=registry,ref=ghcr.io/delfianto/comfyui-app:latest' comfyui
 
   check-release:
-    if: github.event_name != 'pull_request'
+    # Exercise the scheduled release check on PRs too; publishing is separately gated.
     runs-on: ubuntu-latest
     outputs:
       comfyui_ref: ${{ steps.resolve.outputs.comfyui_ref }}
@@ -75,6 +80,7 @@ jobs:
       - name: Resolve ComfyUI release and check GHCR
         id: resolve
         env:
+          GH_TOKEN: ${{ github.token }}
           INPUT_VERSION: ${{ inputs.version }}
           INPUT_FORCE: ${{ inputs.force_rebuild || github.event_name == 'push' }}
           INPUT_PROXY: ${{ inputs.build_proxy }}
@@ -124,7 +130,10 @@ jobs:
 
   build-and-push:
     needs: check-release
-    if: vars.PUBLISH_COMFYUI == 'true' && needs.check-release.outputs.needs_build == 'true'
+    if: github.event_name != 'pull_request' && vars.PUBLISH_COMFYUI == 'true' && needs.check-release.outputs.needs_build == 'true'
+    permissions:
+      contents: read
+      packages: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
