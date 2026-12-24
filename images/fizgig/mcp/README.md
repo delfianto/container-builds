@@ -7,7 +7,7 @@ The Python backend root for [Fizgig](https://github.com/delfianto/container-buil
 ```
 mcp/
 ├── pyproject.toml         # Python project configuration (setuptools + uv)
-├── uv.lock                # Locked dependency tree (Python >=3.12, mcp==2.3.0)
+├── uv.lock                # Locked dependency tree (Python >=3.12, mcp==2.4.0)
 ├── src/
 │   ├── fizgig_mcp/        # Model Context Protocol (MCP) server & WebUI gateway
 │   │   ├── adapter.py     # HTTP adapter talking to Fizgig internal endpoints
