@@ -32,17 +32,17 @@
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.2",
-    "@voidzero-dev/vite-plus-core": "8.4.4001",
+    "@voidzero-dev/vite-plus-core": "8.4.5000",
     "@vue/content-mapper": "4.0.0-alpha.14",
     "daisyui": "^5.8.3",
     "tailwindcss": "^4.3.5",
     "typescript": "7.1.2",
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
-    "vite-plus": "1.11.1",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+    "vite-plus": "1.12.0",
     "vitest": "5.1.2"
   },
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
     "vitest": "5.1.2"
   },
   "packageManager": "bun@1.4.5"
