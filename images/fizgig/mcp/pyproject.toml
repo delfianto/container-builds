@@ -6,7 +6,7 @@ requires-python = ">=3.12"
 dependencies = []
 
 [project.optional-dependencies]
-mcp = ["mcp==2.3.0"]
+mcp = ["mcp==2.4.1"]
 
 [build-system]
 requires = ["setuptools>=84.2.1"]
