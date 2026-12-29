@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 ARG CUDA_IMAGE=nvidia/cuda:13.5.1-base-ubuntu26.04
-ARG UV_VERSION=0.13.14
+ARG UV_VERSION=0.14.0
 
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
 FROM scratch AS python-download
