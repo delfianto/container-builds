@@ -8,7 +8,7 @@ This directory contains the high-density Linear-style Web UI for Fizgig, a web-b
 
 | Layer                      | Technology                      | Version / Configuration                                                                                                      |
 | :------------------------- | :------------------------------ | :--------------------------------------------------------------------------------------------------------------------------- |
-| **Package Manager**        | Bun                             | `bun@1.4.5`                                                                                                                  |
+| **Package Manager**        | Bun                             | `bun@1.5.0`                                                                                                                  |
 | **Framework**              | Vue 3                           | `^3.5.48` (Composition API, `<script setup lang="ts">`)                                                                      |
 | **Build & Dev Tool**       | Vite Plus                       | `1.11.1` / Core `8.4.4001`                                                                                                   |
 | **Type System**            | TypeScript                      | `7.1.2` with `@vue/content-mapper` (strict Vue checks)                                                                       |

@@ -199,7 +199,15 @@ class AdapterTests(unittest.IsolatedAsyncioTestCase):
 
 class AuthenticationTests(unittest.TestCase):
     def test_all_mcp_requests_require_bearer(self):
-        http = httpx.AsyncClient(base_url="http://127.0.0.1:8081")
+        def unexpected_upstream(request: httpx.Request) -> httpx.Response:
+            self.fail(
+                f"Unauthenticated request reached upstream: {request.method} {request.url}"
+            )
+
+        http = httpx.AsyncClient(
+            base_url="http://127.0.0.1:8081",
+            transport=httpx.MockTransport(unexpected_upstream),
+        )
         api = FizgigAPI(http, "test-password")
         with TestClient(create_app(api, "test-password", ["testserver"])) as client:
             for method in ("GET", "POST", "DELETE"):

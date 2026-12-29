@@ -10,7 +10,7 @@ This directory houses the Python backend runtime for Fizgig, including the Model
 | :--- | :--- | :--- |
 | **Python Runtime** | Python 3.12+ | Target version `py312`, strictly pinned in `pyproject.toml` |
 | **Package Management** | uv | `uv.lock` dependency lockfile, `uv sync --extra mcp` |
-| **MCP Framework** | FastMCP | `mcp==2.3.0` supporting both `StreamableHTTP` and `stdio` transports |
+| **MCP Framework** | FastMCP | `mcp==2.4.0` supporting both `StreamableHTTP` and `stdio` transports |
 | **Linter & Formatter** | Ruff | Configured in `pyproject.toml` (`[tool.ruff] target-version = "py312"`) |
 | **Type Checker** | Basedpyright | Configured in `pyproject.toml` (`[tool.basedpyright] typeCheckingMode = "standard"`) |
 | **Testing Framework** | Python unittest / pytest | Standard discovery via `python -m unittest discover -s tests -v` |
@@ -23,7 +23,7 @@ This directory houses the Python backend runtime for Fizgig, including the Model
 ```
 mcp/
 ├── pyproject.toml              # Build backend (setuptools), Ruff, and Basedpyright configuration
-├── uv.lock                     # Locked dependencies (Python >=3.12, mcp==2.3.0)
+├── uv.lock                     # Locked dependencies (Python >=3.12, mcp==2.4.0)
 ├── README.md                   # Human-readable project overview
 ├── AGENTS.md                   # Machine-readable architectural guide and development contract
 ├── src/
