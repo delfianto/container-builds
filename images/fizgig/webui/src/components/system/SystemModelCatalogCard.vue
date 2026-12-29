@@ -82,8 +82,7 @@ async function openBundleInComposer(family: string, bundleKey: string): Promise<
         No local model catalog found at
         <code class="font-mono">{{
           systemStore.localBundles?.catalogPath || "/etc/fizgig/models.json"
-        }}</code
-        >.
+        }}</code>.
       </div>
 
       <div v-else class="grid grid-cols-1 gap-3 md:grid-cols-2">
