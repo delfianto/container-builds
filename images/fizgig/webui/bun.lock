@@ -7,7 +7,7 @@
       "dependencies": {
         "@fontsource-variable/inter": "^6.0.1",
         "@fontsource-variable/jetbrains-mono": "^6.0.1",
-        "@lucide/vue": "^1.96.0",
+        "@lucide/vue": "^1.97.0",
         "@vueuse/core": "^15.1.0",
         "pinia": "^4.1.1",
         "reka-ui": "^2.13.1",
@@ -76,7 +76,7 @@
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
-    "@lucide/vue": ["@lucide/vue@1.96.0", "", { "peerDependencies": { "vue": ">=3.0.1" } }, "sha512-d7vCKQX8XcYbZHMWEn26w2hkc4uWuqKypY7ig8lt7TSixmMhM0itGukE7M7MM00Jq6ImmwsZozTzpAPRy7vjYg=="],
+    "@lucide/vue": ["@lucide/vue@1.97.0", "", { "peerDependencies": { "vue": ">=3.0.1" } }, "sha512-jbQz+S0Qpt31jx9e3xLc8C7hQcEgjOHZbtmDfISCJ1yE2Cab99AptjeQ7YnzNSR3f4s8q9+jmRvsryatSxNJ3w=="],
 
     "@mdit-vue/plugin-component": ["@mdit-vue/plugin-component@4.0.0", "", { "dependencies": { "@mdit-vue/types": "4.0.0", "markdown-it": "^15.0.3" } }, "sha512-AflqdSLBBWtDhgTuJTF9i+/xp2g95NXzOCC1LYmNa24PJn59csZyu1ZJx/QcTYUqF6PmDOHL0BkhFT0bjJPhTw=="],
 

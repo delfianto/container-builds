@@ -19,7 +19,7 @@
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource-variable/jetbrains-mono": "^6.0.1",
-    "@lucide/vue": "^1.96.0",
+    "@lucide/vue": "^1.97.0",
     "@vueuse/core": "^15.1.0",
     "pinia": "^4.1.1",
     "reka-ui": "^2.13.1",
